@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag name (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Resolve version tag
+        id: meta
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build:release
+
+      - name: Package release archive & installers
+        run: bash scripts/package-release.sh "${{ steps.meta.outputs.tag }}" "${{ github.repository }}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Say It Right ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          files: |
+            release/say-it-right.zip
+            release/say-it-right-${{ steps.meta.outputs.tag }}.zip
+            release/install.sh
+          body: |
+            ### 安裝／更新方式（免安裝 Node.js）
+
+            #### 方式 1：終端機一行指令安裝（適合跨設備快速同步，Public Repo 適用）
+            ```bash
+            curl -fsSL https://github.com/${{ github.repository }}/releases/latest/download/install.sh | bash
+            ```
+
+            #### 方式 2：下載壓縮檔安裝（適合分享給朋友）
+            1. 下載下方附件 **`say-it-right.zip`** 並解壓縮
+            2. 在 Finder 對 **`install.command`** 點右鍵 →「打開」（或終端機執行 `bash install.command`）
+            3. 打開 Raycast 搜尋 **`Say It Right`**（或輸入 `sir`），貼上 [Google AI Studio API Key](https://aistudio.google.com/apikey) 即可使用！

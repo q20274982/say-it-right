@@ -1,0 +1,86 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "say-it-right",
+  "title": "Say It Right",
+  "description": "Turn rough English, Chinglish, or Chinese drafts into natural English with instant streaming, tone variations, and grammar coaching.",
+  "icon": "extension-icon.png",
+  "author": "calvinchang",
+  "license": "MIT",
+  "categories": [
+    "Productivity",
+    "Communication"
+  ],
+  "commands": [
+    {
+      "name": "say-it-right",
+      "title": "Say It Right",
+      "subtitle": "English Coach",
+      "description": "Polish English, Chinglish, or Chinese sentences with instant streaming and grammar notes",
+      "mode": "view"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "geminiApiKey",
+      "title": "Gemini API Key",
+      "description": "Your Google AI Studio API Key (from aistudio.google.com)",
+      "type": "password",
+      "required": true
+    },
+    {
+      "name": "geminiModel",
+      "title": "Gemini Model",
+      "description": "Model used for polishing and teaching notes.",
+      "type": "dropdown",
+      "required": false,
+      "default": "gemini-3.5-flash-lite",
+      "data": [
+        {
+          "title": "Gemini 3.5 Flash-Lite (Fastest, Recommended)",
+          "value": "gemini-3.5-flash-lite"
+        },
+        {
+          "title": "Gemini 3.5 Flash",
+          "value": "gemini-3.5-flash"
+        }
+      ]
+    },
+    {
+      "name": "customModel",
+      "title": "Custom Model ID",
+      "description": "Optional. Overrides the model dropdown above (e.g. gemini-3.5-flash-lite).",
+      "placeholder": "Leave empty to use dropdown",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "instantStreaming",
+      "title": "Instant Streaming",
+      "label": "Use minimal thinking level for sub-second response",
+      "description": "Sets thinkingLevel to MINIMAL so the best sentence streams immediately.",
+      "type": "checkbox",
+      "required": false,
+      "default": true
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.93.0",
+    "@raycast/utils": "^1.17.0"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^1.0.11",
+    "@types/node": "20.x",
+    "@types/react": "18.3.3",
+    "eslint": "^8.57.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.4"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "build:release": "mkdir -p dist && ray build -e dist -o dist",
+    "package:release": "npm run build:release && bash scripts/package-release.sh",
+    "dev": "ray develop",
+    "fix-lint": "ray lint --fix",
+    "lint": "ray lint"
+  }
+}
